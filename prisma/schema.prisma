@@ -47,6 +47,7 @@ model Inventory {
   quantity Int
   unitsPerBox Int
   expirationDate DateTime @db.Date
+  createdAt DateTime @default(now())
   product Catalog @relation(fields: [productId],references: [productId])
   @@index([expirationDate])
 }
