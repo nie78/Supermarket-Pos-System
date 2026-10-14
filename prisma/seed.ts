@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { PrismaClient } from "@/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { hash } from "@/src/utils/hashPassword";
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
@@ -20,7 +21,7 @@ async function main() {
        data: {
         name: "Razan",
         username: "razan1",
-        passwordHash: "rawvetyii"
+        passwordHash: await hash("rawvetyii")
        }
    })
 
@@ -28,7 +29,7 @@ async function main() {
     data:{
         name:"john",
         username:"john34",
-        passwordHash:"hojn234"
+        passwordHash: await hash("hojn234")
 
     }
    })
@@ -38,7 +39,7 @@ async function main() {
         name:"Ali",
         username:"Ali45",
         role:"ADMIN",
-        passwordHash:"al45yui%"
+        passwordHash: await hash("al45yui%")
     }
    })
 
@@ -47,7 +48,7 @@ async function main() {
         name:"Nora",
         username:"nora12",
         role:"ADMIN",
-        passwordHash:"wnjend34Nra"
+        passwordHash: await hash("wnjend34Nra")
     }
    })
 
