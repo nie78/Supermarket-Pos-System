@@ -1,8 +1,8 @@
 import { NextRequest,NextResponse } from "next/server"
 import { BarcodeValidationSchema, ProductValidationSchema, ProductIDSchema, UpdateProductSchema } from "@/src/types/product"
 import { ProductService } from "@/src/services/product-service"
-import UniqueException from "../../expections/unique-exception"
-import NotFoundException from "../../expections/not-found-exception"
+import UniqueException from "../../exceptions/unique-exception"
+import NotFoundException from "../../exceptions/not-found-exception"
 
 
 
