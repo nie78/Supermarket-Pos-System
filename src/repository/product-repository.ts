@@ -1,8 +1,9 @@
 import prisma from "../lib/db"
 import { Prisma } from "../app/generated/prisma/client"
-import UniqueException from "../app/expections/unique-exception"
-import NotFoundException from "../app/expections/not-found-exception"
-import { Product, safeProduct, Barcode, productId, updatedData } from "../types/product"
+import UniqueException from "../app/exceptions/unique-exception"
+import NotFoundException from "../app/exceptions/not-found-exception"
+import { Product, safeProduct, Barcode, productId, updatedData} from "../types/product"
+import { saleItems, productStock } from "../types/sales"
 
 type CatalogRow = Prisma.CatalogGetPayload<object>
 
@@ -65,6 +66,29 @@ export class ProductRepository {
         throw new NotFoundException("Product not found")
       }
       throw new Error("Failed to update product", { cause: error })
+    }
+  }
+
+  static async findProducts(saleItems: Array<saleItems>): Promise<productStock[]> {
+    const ids = (saleItems.map((item) => item.productId))
+    try {
+      const products = await prisma.catalog.findMany({
+        where: { productId: { in: ids } },
+        select: { productId: true, unitPrice: true },
+      })
+      if (products.length !== ids.length) {
+        throw new NotFoundException("Products not found")
+      }
+
+      const prices = new Map(products.map((p) => [p.productId, Number(p.unitPrice)]))
+      return saleItems.map((item) => ({
+        productId: item.productId,
+        unitPrice: prices.get(item.productId)!,
+        quantity: item.quantity,
+      }))
+    } catch (error: unknown) {
+      if (error instanceof NotFoundException) throw error
+      throw new Error("Failed to fetch products", { cause: error })
     }
   }
 }
